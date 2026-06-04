@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAND CRICKET </title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --pitch: #2d5a1b;
+    --pitch-light: #3a7a24;
+    --gold: #f5c842;
+    --gold2: #ffd700;
+    --red: #e63946;
+    --blue: #0a84ff;
+    --cyan: #00f5d4;
+    --bg: #070d15;
+    --bg2: #0e1a2b;
+    --panel: rgba(14,26,43,0.92);
+    --border: rgba(245,200,66,0.25);
+    --text: #eaf0fb;
+    --muted: #7a9bbf;
+    --out: #e63946;
+    --safe: #00f5d4;
+    --power: #f5c842;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== STADIUM BG ========== */
+  .stadium-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 110%, #1a4a0a 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 50% 100%, #2d5a1b33 0%, transparent 50%),
+      linear-gradient(180deg, #020810 0%, #070d15 40%, #0a1a10 100%);
+  }
+  .stadium-lights {
+    position: fixed; top: 0; left: 0; right: 0; height: 200px;
+    background:
+      radial-gradient(ellipse 30% 80% at 10% 0%, #f5c84218 0%, transparent 60%),
+      radial-gradient(ellipse 30% 80% at 90% 0%, #f5c84218 0%, transparent 60%),
+      radial-gradient(ellipse 20% 60% at 30% 0%, #ffffff0a 0%, transparent 50%),
+      radial-gradient(ellipse 20% 60% at 70% 0%, #ffffff0a 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+  .pitch-oval {
+    position: fixed; bottom: -80px; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 300px;
+    background: radial-gradient(ellipse, #2d5a1b 40%, #1a3a0f 70%, transparent 100%);
+    border-radius: 50%; z-index: 0; opacity: 0.5;
+  }
+  .stars {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 15%, #fff8 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 25%, #fff6 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 8%, #fff5 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 12%, #fff4 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 30%, #fff3 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 18%, #fff5 0%, transparent 100%);
+  }
+
+  /* ========== LAYOUT ========== */
+  #app {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 10px;
+    min-height: 100vh;
+  }
+
+  /* ========== HEADER ========== */
+  .hdr {
+    text-align: center; padding: 18px 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hdr h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, #f5c842, #ffd700, #fff, #f5c842);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    line-height: 1;
+  }
+  .hdr .sub {
+    font-family: 'Orbitron', monospace; font-size: 0.65rem;
+    letter-spacing: 4px; color: var(--muted); margin-top: 4px;
+  }
+  .mode-badge {
+    display: inline-block; margin-top: 6px;
+    font-family: 'Orbitron', monospace; font-size: 0.6rem;
+    padding: 3px 12px; border-radius: 20px;
+    background: linear-gradient(90deg, var(--gold)22, var(--gold)44);
+    border: 1px solid var(--gold); color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  /* ========== SCREENS ========== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ========== TOSS SCREEN ========== */
+  .toss-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 10px; gap: 24px;
+  }
+  .coin {
+    width: 120px; height: 120px;
+    background: radial-gradient(circle at 35% 35%, #fff8c0, #f5c842, #b8860b);
+    border-radius: 50%;
+    border: 4px solid var(--gold2);
+    box-shadow: 0 0 40px #f5c84266, 0 0 80px #f5c84222;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue'; font-size: 1.6rem; color: #7a5200;
+    animation: coinSpin 3s linear infinite;
+    cursor: pointer;
+  }
+  @keyframes coinSpin {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+  .coin.stop { animation: none; }
+
+  .section-title {
+    font-family: 'Bebas Neue'; font-size: 1.6rem; letter-spacing: 3px; color: var(--gold);
+    text-align: center;
+  }
+  .parity-btns { display: flex; gap: 14px; }
+  .btn {
+    font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+    padding: 10px 22px; border-radius: 6px; border: 2px solid;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #f5c842, #b8860b);
+    border-color: var(--gold2); color: #000;
+    box-shadow: 0 0 20px #f5c84244;
+  }
+  .btn-gold:hover { box-shadow: 0 0 30px #f5c84266; transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; border-color: var(--muted); color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-outline.selected { border-color: var(--gold); color: var(--gold); background: #f5c84211; }
+  .btn-red { background: linear-gradient(135deg, #e63946, #900); border-color: #e63946; color: #fff; }
+  .btn-cyan { background: linear-gradient(135deg, #00f5d4, #006655); border-color: var(--cyan); color: #000; }
+  .btn-blue { background: linear-gradient(135deg, #0a84ff, #004499); border-color: var(--blue); color: #fff; }
+  .btn-sm { padding: 6px 14px; font-size: 0.65rem; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ========== NUMBER PAD ========== */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px; max-width: 420px; width: 100%;
+  }
+  .num-btn {
+    aspect-ratio: 1; border-radius: 10px;
+    font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+    border: 2px solid #1a3a5a; background: #0e1a2b;
+    color: var(--text); cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .num-btn:hover { border-color: var(--gold); color: var(--gold); background: #1a2e44; }
+  .num-btn.selected {
+    border-color: var(--cyan); color: var(--cyan);
+    background: #00f5d411; box-shadow: 0 0 14px #00f5d433;
+  }
+  .num-btn.power {
+    border-color: var(--gold) !important; color: var(--gold) !important;
+    background: #f5c84211 !important;
+    font-size: 0.7rem;
+  }
+  .num-btn.power:hover { box-shadow: 0 0 18px #f5c84255; }
+  .num-btn.power.selected { box-shadow: 0 0 20px #f5c84288; background: #f5c84222 !important; }
+  .num-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, #ffffff22, transparent);
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .num-btn:active::after { opacity: 1; }
+
+  /* ========== PANEL ========== */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* ========== SCOREBOARD ========== */
+  .scoreboard {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .score-box {
+    background: #07111d; border-radius: 10px; padding: 12px;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .score-label {
+    font-family: 'Orbitron', monospace; font-size: 0.55rem;
+    letter-spacing: 3px; color: var(--muted); margin-bottom: 6px;
+  }
+  .score-val {
+    font-family: 'Bebas Neue'; font-size: 2.8rem; line-height: 1;
+    color: var(--gold);
+  }
+  .score-sub { font-size: 0.75rem; color: var(--muted); }
+  .wickets-row { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+  .wicket-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #1a3a5a; border: 2px solid #1a5a3a;
+    transition: all 0.3s;
+  }
+  .wicket-dot.fallen { background: var(--red); border-color: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  .over-info {
+    font-family: 'Orbitron', monospace; font-size: 0.6rem; letter-spacing: 2px;
+    color: var(--muted); text-align: center; margin-bottom: 8px;
+  }
+
+  /* ========== BALL HISTORY ========== */
+  .balls-wrap {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;
+  }
+  .ball {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700;
+    border: 2px solid;
+  }
+  .ball-run { background: #0e2d1a; border-color: var(--safe); color: var(--safe); }
+  .ball-out { background: #2d0e0e; border-color: var(--out); color: var(--out); }
+  .ball-power { background: #2d1a00; border-color: var(--power); color: var(--power); }
+  .ball-trial { background: #1a1a2d; border-color: #4a4a8a; color: #8a8aff; }
+  .ball-W { font-size: 0.55rem; }
+
+  /* ========== COMMENTARY ========== */
+  .commentary-box {
+    background: #020810; border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; min-height: 60px;
+    font-size: 0.9rem; line-height: 1.5; color: var(--text);
+    border-left: 3px solid var(--gold);
+  }
+  .commentary-box .highlight { color: var(--gold); font-weight: 700; }
+  .commentary-box .out-text { color: var(--red); font-weight: 700; }
+  .commentary-box .power-text { color: var(--cyan); font-weight: 700; }
+
+  /* ========== GAME LAYOUT ========== */
+  .game-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  @media(min-width:640px) {
+    .game-grid { grid-template-columns: 1fr 1fr; }
+    .game-grid .full { grid-column: 1/-1; }
+  }
+
+  /* ========== INNINGS INDICATOR ========== */
+  .innings-bar {
+    display: flex; gap: 8px; justify-content: center; margin-bottom: 8px;
+  }
+  .innings-pill {
+    font-family: 'Orbitron', monospace; font-size: 0.55rem; letter-spacing: 2px;
+    padding: 4px 14px; border-radius: 20px; border: 1px solid;
+  }
+  .innings-pill.active { background: var(--gold); border-color: var(--gold); color: #000; font-weight: 700; }
+  .innings-pill.done { background: transparent; border-color: var(--muted); color: var(--muted); }
+  .innings-pill.pending { background: transparent; border-color: #1a3a5a; color: #1a3a5a; }
+
+  /* ========== RESULT SCREEN ========== */
+  .result-wrap { text-align: center; padding: 30px 10px; }
+  .result-trophy {
+    font-size: 5rem; line-height: 1; margin-bottom: 10px;
+    animation: trophyBounce 0.8s ease-out;
+  }
+  @keyframes trophyBounce {
+    0%   { transform: scale(0); opacity: 0; }
+    60%  { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .result-title {
+    font-family: 'Bebas Neue'; font-size: 3.5rem; letter-spacing: 4px;
+    background: linear-gradient(135deg, #f5c842, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .result-scores {
+    display: flex; justify-content: center; gap: 30px; margin: 20px 0;
+  }
+  .result-score-item { text-align: center; }
+  .result-score-item .lbl { font-family: 'Orbitron', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--muted); }
+  .result-score-item .val { font-family: 'Bebas Neue'; font-size: 2.5rem; color: var(--gold); }
+
+  /* ========== MODE SELECT ========== */
+  .mode-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-width: 600px; margin: 0 auto;
+  }
+  .mode-card {
+    background: var(--panel); border: 2px solid var(--border);
+    border-radius: 12px; padding: 18px 10px; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .mode-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 10px 30px #f5c84222; }
+  .mode-card.selected { border-color: var(--gold); background: #f5c84211; }
+  .mode-icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .mode-name { font-family: 'Bebas Neue'; font-size: 1.3rem; letter-spacing: 2px; color: var(--gold); }
+  .mode-desc { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  /* ========== TRIAL BADGE ========== */
+  .trial-badge {
+    display: inline-block; font-family: 'Orbitron', monospace;
+    font-size: 0.65rem; letter-spacing: 2px; padding: 4px 12px;
+    border-radius: 20px; background: #4a4a8a22; border: 1px solid #8a8aff;
+    color: #8a8aff; margin-bottom: 8px;
+  }
+
+  /* ========== DIVIDER ========== */
+  .div { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+  /* ========== FLASH ========== */
+  .flash-overlay {
+    position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    opacity: 0; transition: opacity 0.1s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flash-overlay.show { opacity: 1; }
+  .flash-msg {
+    font-family: 'Bebas Neue'; font-size: 4rem; letter-spacing: 6px;
+    text-shadow: 0 0 30px currentColor;
+    animation: flashPop 0.6s ease-out forwards;
+  }
+  @keyframes flashPop {
+    0%   { transform: scale(0.5); opacity: 0; }
+    40%  { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+
+  /* ========== MISC ========== */
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .center { justify-content: center; text-align: center; }
+  .mt { margin-top: 12px; }
+  .small { font-size: 0.75rem; color: var(--muted); }
+  .tag { font-family: 'Orbitron', monospace; font-size: 0.55rem; letter-spacing: 2px; }
+
+  .ai-thinking {
+    font-family: 'Orbitron', monospace; font-size: 0.6rem; color: var(--muted);
+    letter-spacing: 2px; text-align: center; padding: 6px;
+  }
+
+  .chase-target {
+    text-align: center; padding: 8px; background: #f5c84211; border-radius: 8px;
+    border: 1px solid var(--gold); margin-bottom: 8px;
+  }
+  .chase-target .t-label { font-family: 'Orbitron', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 2px; }
+  .chase-target .t-val { font-family: 'Bebas Neue'; font-size: 2rem; color: var(--gold); }
+
+  /* vertical divider line */
+  .v-sep { width: 1px; background: var(--border); align-self: stretch; }
+
+  /* Scrollable balls container */
+  .balls-scroll { max-height: 90px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<!-- STADIUM BACKGROUND -->
+<div class="stadium-bg"></div>
+<div class="stadium-lights"></div>
+<div class="pitch-oval"></div>
+<div class="stars"></div>
+
+<!-- FLASH OVERLAY -->
+<div class="flash-overlay" id="flashOverlay">
+  <div class="flash-msg" id="flashMsg"></div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <h1>HAND CRICKET 3D</h1>
+    <div class="sub">NEXT-GEN STREET CRICKET ENGINE</div>
+    <div class="mode-badge" id="headerModeBadge">SELECT MODE TO BEGIN</div>
+  </div>
+
+  <!-- =================== SCREEN: MODE SELECT =================== -->
+  <div class="screen active" id="screenMode">
+    <div class="toss-wrap">
+      <div class="section-title" style="margin-top:20px">⚡ SELECT GAME MODE</div>
+      <div class="mode-cards">
+        <div class="mode-card" onclick="selectMode('normal')" id="modeNormal">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-name">NORMAL</div>
+          <div class="mode-desc">5 Overs · 30 Balls<br>High-Intensity Sprint</div>
+        </div>
+        <div class="mode-card" onclick="selectMode('test')" id="modeTest">
+          <div class="mode-icon">🏏</div>
+          <div class="mode-name">TEST</div>
+          <div class="mode-desc">Unlimited Overs<br>Until 4 Wickets Fall</div>
+        </div>
+        <div class="mode-card" onclick="selectMode('practice')" id="modePractice">
+          <div class="mode-icon">🎯</div>
+          <div class="mode-name">PRACTICE</div>
+          <div class="mode-desc">Low-Stakes Training<br>Hone Your Skills</div>
+        </div>
+      </div>
+      <div class="col center" style="margin-top: 10px;">
+        <button class="btn btn-gold" onclick="startGame()" id="btnStartGame" disabled>
+          🏟️ ENTER THE STADIUM
+        </button>
+      </div>
+
+      <div class="panel" style="max-width:560px;width:100%;margin-top:10px;">
+        <div class="section-title" style="font-size:1rem;">📜 DUMPLINGS RULES</div>
+        <div style="margin-top:10px; font-size:0.82rem; line-height:1.8; color:var(--muted);">
+          <b style="color:var(--text)">Array:</b> [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 50]<br>
+          <b style="color:var(--text)">OUT (1–10):</b> Bowler hits exact number <b style="color:var(--red)">OR</b> ±1 adjacent<br>
+          <b style="color:var(--text)">OUT (20/50):</b> Only exact match — <b style="color:var(--gold)">POWER HIT IMMUNE!</b><br>
+          <b style="color:var(--text)">Wickets:</b> 4 per innings<br>
+          <b style="color:var(--text)">Trial Ball:</b> First ball = display only, no score recorded
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SCREEN: TOSS =================== -->
+  <div class="screen" id="screenToss">
+    <div class="toss-wrap">
+      <div class="section-title">🪙 THE TOSS</div>
+      <div class="coin" id="coinEl">TOSS</div>
+      <div class="panel" style="max-width:480px;width:100%;">
+        <div class="small tag" style="margin-bottom:8px;text-align:center;">STEP 1 — PLAYER 1: SELECT PARITY</div>
+        <div class="parity-btns row center">
+          <button class="btn btn-outline" id="btnOdd" onclick="selectParity('odd')">ODD</button>
+          <button class="btn btn-outline" id="btnEven" onclick="selectParity('even')">EVEN</button>
+        </div>
+        <hr class="div">
+        <div class="small tag" style="margin-bottom:8px;text-align:center;">STEP 2 — BOTH PLAYERS: PICK A NUMBER</div>
+        <div class="row center" style="margin-bottom:8px;">
+          <div style="text-align:center; flex:1;">
+            <div class="small" style="margin-bottom:5px;">PLAYER 1</div>
+            <div class="numpad" id="tossNumpadP1"></div>
+          </div>
+          <div class="v-sep"></div>
+          <div style="text-align:center; flex:1;">
+            <div class="small" style="margin-bottom:5px;">PLAYER 2</div>
+            <div class="numpad" id="tossNumpadP2"></div>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;margin-top:8px;" onclick="resolveToss()" id="btnTossReveal">
+          🪙 REVEAL TOSS
+        </button>
+      </div>
+      <div id="tossResult" style="font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:3px;text-align:center;display:none;"></div>
+      <div id="tossBatBowlWrap" style="display:none;">
+        <div class="small tag" style="text-align:center;margin-bottom:8px;">TOSS WINNER CHOOSES</div>
+        <div class="row center" style="gap:12px;">
+          <button class="btn btn-cyan" onclick="chooseBatOrBowl('bat')">🏏 BAT FIRST</button>
+          <button class="btn btn-red" onclick="chooseBatOrBowl('bowl')">⚾ BOWL FIRST</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SCREEN: GAME =================== -->
+  <div class="screen" id="screenGame">
+    <div style="padding:8px 0;">
+
+      <!-- Innings bar -->
+      <div class="innings-bar" id="inningsBar"></div>
+
+      <!-- Chase target (2nd innings) -->
+      <div class="chase-target" id="chaseTarget" style="display:none;"></div>
+
+      <!-- Trial badge -->
+      <div style="text-align:center;" id="trialBadgeWrap" style="display:none;">
+        <div class="trial-badge" id="trialBadge">🎯 TRIAL BALL — NO SCORE RECORDED</div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="scoreboard">
+        <div class="score-box">
+          <div class="score-label">BATTING — <span id="sbBatter"></span></div>
+          <div class="score-val" id="sbRuns">0</div>
+          <div class="score-sub">RUNS</div>
+          <div class="wickets-row" id="wicketsRow"></div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">BOWLING — <span id="sbBowler"></span></div>
+          <div class="score-val" id="sbWickets" style="color:var(--red)">0</div>
+          <div class="score-sub">WICKETS (of 4)</div>
+          <div class="over-info" id="overInfo">OVER 1 · BALL 1</div>
+        </div>
+      </div>
+
+      <!-- Ball history -->
+      <div class="panel" style="margin-bottom:10px;">
+        <div class="small tag" style="margin-bottom:6px;">BALL-BY-BALL HISTORY</div>
+        <div class="balls-scroll">
+          <div class="balls-wrap" id="ballHistory"></div>
+        </div>
+      </div>
+
+      <!-- Commentary -->
+      <div class="commentary-box" id="commentary">
+        <span style="color:var(--muted);">Match begins... The stadium roars! 🏟️</span>
+      </div>
+
+      <!-- Game controls -->
+      <div class="game-grid" style="margin-top:10px;">
+        <div class="panel col">
+          <div class="small tag">YOUR PICK</div>
+          <div class="numpad" id="gameNumpad"></div>
+        </div>
+        <div class="panel col" id="opponentPanel">
+          <div class="small tag" id="opponentLabel">OPPONENT</div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+            <div class="ai-thinking" id="aiThinking">Waiting for your move...</div>
+            <div class="numpad" id="opponentNumpad" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action button -->
+      <div style="text-align:center; margin-top:10px;">
+        <button class="btn btn-gold" style="width:100%;max-width:400px;font-size:0.9rem;padding:14px;" 
+                onclick="playBall()" id="btnPlay">
+          🏏 PLAY BALL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SCREEN: RESULT =================== -->
+  <div class="screen" id="screenResult">
+    <div class="result-wrap">
+      <div class="result-trophy" id="resultTrophy">🏆</div>
+      <div class="result-title" id="resultTitle">PLAYER 1 WINS!</div>
+      <div class="result-scores" id="resultScores"></div>
+      <div class="commentary-box" id="resultCommentary" style="max-width:500px;margin:0 auto 20px;"></div>
+      <div class="row center" style="gap:12px;">
+        <button class="btn btn-gold" onclick="newGame()">🔄 PLAY AGAIN</button>
+        <button class="btn btn-outline" onclick="showModeSelect()">🏠 MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ============================================================
+//  HAND CRICKET 3D — GAME ENGINE
+// ============================================================
+
+const ARRAY = [1,2,3,4,5,6,7,8,9,10,20,50];
+const POWER  = [20,50];
+const MAX_WICKETS = 4;
+const MODES = {
+  normal:   { name:'NORMAL MODE', icon:'⚡', maxBalls: 30 },
+  test:     { name:'TEST MODE',   icon:'🏏', maxBalls: Infinity },
+  practice: { name:'PRACTICE',   icon:'🎯', maxBalls: Infinity }
+};
+
+let G = {}; // game state
+
+// -------- MODE SELECT --------
+let selectedMode = null;
+function selectMode(m) {
+  selectedMode = m;
+  ['normal','test','practice'].forEach(x => {
+    document.getElementById('mode'+x.charAt(0).toUpperCase()+x.slice(1))
+      .classList.toggle('selected', x === m);
+  });
+  document.getElementById('btnStartGame').disabled = false;
+}
+function startGame() {
+  if (!selectedMode) return;
+  document.getElementById('headerModeBadge').textContent =
+    MODES[selectedMode].icon + ' ' + MODES[selectedMode].name;
+  showScreen('screenToss');
+  initToss();
+}
+
+// -------- TOSS LOGIC --------
+let toss = { parity:null, p1:null, p2:null };
+
+function initToss() {
+  toss = { parity:null, p1:null, p2:null };
+  buildNumpad('tossNumpadP1', n => { toss.p1 = n; markSelected('tossNumpadP1', n); });
+  buildNumpad('tossNumpadP2', n => { toss.p2 = n; markSelected('tossNumpadP2', n); });
+  document.getElementById('tossResult').style.display = 'none';
+  document.getElementById('tossBatBowlWrap').style.display = 'none';
+  document.getElementById('btnOdd').classList.remove('selected');
+  document.getElementById('btnEven').classList.remove('selected');
+}
+
+function selectParity(p) {
+  toss.parity = p;
+  document.getElementById('btnOdd').classList.toggle('selected', p==='odd');
+  document.getElementById('btnEven').classList.toggle('selected', p==='even');
+}
+
+function resolveToss() {
+  if (!toss.parity) return alert('Player 1: Select ODD or EVEN first!');
+  if (toss.p1 === null) return alert('Player 1: Pick a number!');
+  if (toss.p2 === null) return alert('Player 2: Pick a number!');
+
+  const sum = toss.p1 + toss.p2;
+  const isOdd = sum % 2 !== 0;
+  const p1wins = (toss.parity === 'odd') === isOdd;
+
+  const resEl = document.getElementById('tossResult');
+  resEl.style.display = 'block';
+  resEl.innerHTML = `Sum: <span style="color:var(--gold)">${toss.p1} + ${toss.p2} = ${sum}</span>
+    &nbsp;→&nbsp; <span style="color:var(--cyan)">${isOdd?'ODD':'EVEN'}</span>
+    &nbsp;→&nbsp; <span style="color:${p1wins?'#f5c842':'#00f5d4'}">${p1wins?'PLAYER 1':'PLAYER 2'} WINS TOSS!</span>`;
+
+  G.tossWinner = p1wins ? 'p1' : 'p2';
+  document.getElementById('tossBatBowlWrap').style.display = 'block';
+
+  // Coin stops
+  document.getElementById('coinEl').classList.add('stop');
+  document.getElementById('coinEl').textContent = p1wins ? 'P1' : 'P2';
+}
+
+function chooseBatOrBowl(choice) {
+  // choice: 'bat' | 'bowl' (from toss winner's perspective)
+  // p1 bats or bowls?
+  let p1bats;
+  if (G.tossWinner === 'p1') p1bats = choice === 'bat';
+  else p1bats = choice === 'bowl'; // p2 won and chose, so opposite for p1
+
+  initMatch(p1bats);
+}
+
+// -------- MATCH INIT --------
+function initMatch(p1BatsFirst) {
+  G.mode = selectedMode;
+  G.p1BatsFirst = p1BatsFirst;
+  G.innings = 1; // 1 or 2
+  G.scores = { 1: 0, 2: 0 };
+  G.wickets = { 1: 0, 2: 0 };
+  G.balls = { 1: [], 2: [] };
+  G.target = null;
+  G.done = false;
+  startInnings();
+}
+
+function currentBatter() {
+  // Innings 1: p1BatsFirst => p1 bats; Innings 2: opposite
+  if (G.innings === 1) return G.p1BatsFirst ? 'Player 1' : 'Player 2';
+  return G.p1BatsFirst ? 'Player 2' : 'Player 1';
+}
+function currentBowler() {
+  if (G.innings === 1) return G.p1BatsFirst ? 'Player 2' : 'Player 1';
+  return G.p1BatsFirst ? 'Player 1' : 'Player 2';
+}
+function isP1Batting() {
+  if (G.innings === 1) return G.p1BatsFirst;
+  return !G.p1BatsFirst;
+}
+
+function startInnings() {
+  G.trialDone = false;
+  G.isTrial = true;
+  G.playerChoice = null;
+  G.opponentChoice = null;
+  G.ballCount = 0;
+
+  showScreen('screenGame');
+  updateScoreboard();
+  updateBallHistory();
+  buildGameNumpad();
+  updateInningsBar();
+  updateChaseTarget();
+  updateTrialBadge();
+  setCommentary(`⚡ <b style="color:var(--gold)">INNINGS ${G.innings} BEGINS!</b> ${currentBatter()} to bat. ${currentBowler()} to bowl. Trial ball incoming...`);
+  document.getElementById('sbBatter').textContent = currentBatter();
+  document.getElementById('sbBowler').textContent = currentBowler();
+}
+
+// -------- AI LOGIC --------
+let aiHistory = []; // bowler AI tracks batter inputs
+
+function aiPickNumber(isAIBowling) {
+  const arr = [...ARRAY];
+  if (isAIBowling) {
+    // AI tries to get player OUT
+    // Analyze last 3 batter inputs for patterns
+    const recents = aiHistory.slice(-5);
+    if (recents.length === 0) return arr[Math.floor(Math.random()*arr.length)];
+
+    // Find most frequent recent value
+    const freq = {};
+    recents.forEach(v => freq[v] = (freq[v]||0)+1);
+    const mostFreq = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+    const mf = parseInt(mostFreq);
+
+    // 60% chance to hunt for dumpling
+    if (Math.random() < 0.6) {
+      if (POWER.includes(mf)) return mf; // exact match for power
+      // try n, n-1, n+1
+      const targets = [mf, mf-1, mf+1].filter(x => arr.includes(x));
+      if (targets.length) return targets[Math.floor(Math.random()*targets.length)];
+    }
+    return arr[Math.floor(Math.random()*arr.length)];
+  } else {
+    // AI batting — prefer safe variety, occasionally go big
+    if (Math.random() < 0.2) return POWER[Math.floor(Math.random()*2)];
+    return arr[Math.floor(Math.random()*10)]; // 1-10 range
+  }
+}
+
+// -------- NUMPAD BUILDERS --------
+function buildNumpad(id, cb) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  ARRAY.forEach(n => {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn' + (POWER.includes(n) ? ' power' : '');
+    btn.textContent = n;
+    btn.onclick = () => cb(n);
+    el.appendChild(btn);
+  });
+}
+
+function markSelected(id, val) {
+  document.querySelectorAll(`#${id} .num-btn`).forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.textContent) === val);
+  });
+}
+
+function buildGameNumpad() {
+  const isP1Turn = isP1Batting() ? true : false; // player always picks
+  buildNumpad('gameNumpad', n => {
+    G.playerChoice = n;
+    markSelected('gameNumpad', n);
+    // If AI is opponent, show AI thinking
+    if (!isP1Batting()) {
+      // P1 bowling, P2 (AI) batting
+    }
+  });
+
+  // Opponent panel
+  const isAIBatting = !isP1Batting(); // p1 bowls, AI bats... or vice versa
+  // For 2-player: show numpad for opponent
+  // We'll treat Player 2 as AI for simplicity (single player mode)
+  // Show AI panel
+  document.getElementById('aiThinking').style.display = 'block';
+  document.getElementById('opponentNumpad').style.display = 'none';
+  if (isP1Batting()) {
+    document.getElementById('opponentLabel').textContent = 'AI BOWLER';
+  } else {
+    document.getElementById('opponentLabel').textContent = 'AI BATTER';
+  }
+}
+
+// -------- PLAY BALL --------
+function playBall() {
+  if (G.playerChoice === null) {
+    flashMessage('PICK A NUMBER!', '#f5c842'); return;
+  }
+
+  // AI picks
+  const aiIsBowling = isP1Batting();
+  G.opponentChoice = aiPickNumber(aiIsBowling);
+
+  // Record AI history of batter inputs
+  if (isP1Batting()) aiHistory.push(G.playerChoice);
+  else aiHistory.push(G.opponentChoice);
+
+  const batterPick = isP1Batting() ? G.playerChoice : G.opponentChoice;
+  const bowlerPick = isP1Batting() ? G.opponentChoice : G.playerChoice;
+
+  // Determine OUT
+  const isOut = checkOut(batterPick, bowlerPick);
+
+  // Is trial ball?
+  const wasTrial = G.isTrial;
+  if (wasTrial) { G.isTrial = false; G.trialDone = true; }
+
+  let runs = 0;
+  let ballType = 'run';
+
+  if (!wasTrial) {
+    if (isOut) {
+      G.wickets[G.innings]++;
+      ballType = 'out';
+      runs = 0;
+    } else {
+      runs = batterPick;
+      G.scores[G.innings] += runs;
+      ballType = POWER.includes(batterPick) ? 'power' : 'run';
+    }
+    G.balls[G.innings].push({ batter: batterPick, bowler: bowlerPick, runs, isOut, ballType, wasTrial: false });
+    G.ballCount++;
+  } else {
+    G.balls[G.innings].push({ batter: batterPick, bowler: bowlerPick, runs: 0, isOut, ballType: 'trial', wasTrial: true });
+  }
+
+  // Commentary
+  generateCommentary(batterPick, bowlerPick, isOut, runs, wasTrial);
+
+  // Show AI choice
+  document.getElementById('aiThinking').textContent = `AI picked: ${G.opponentChoice}`;
+
+  // Update UI
+  updateScoreboard();
+  updateBallHistory();
+  updateTrialBadge();
+
+  // Flash
+  if (wasTrial) {
+    flashMessage('TRIAL BALL!', '#8a8aff');
+  } else if (isOut) {
+    flashMessage('DUMPLING! OUT!', '#e63946');
+  } else if (POWER.includes(batterPick)) {
+    flashMessage('POWER SHOT! 💥', '#f5c842');
+  }
+
+  // Check innings end
+  G.playerChoice = null;
+  markSelected('gameNumpad', -999);
+  document.getElementById('aiThinking').textContent = 'Waiting for your move...';
+
+  // Reset for next ball
+  setTimeout(() => checkInningsEnd(), 400);
+}
+
+function checkOut(batter, bowler) {
+  if (POWER.includes(batter)) {
+    return batter === bowler; // exact only
+  }
+  // 1-10: exact OR adjacent
+  return Math.abs(batter - bowler) <= 1;
+}
+
+// -------- INNINGS END CHECK --------
+function checkInningsEnd() {
+  const maxBalls = MODES[G.mode].maxBalls;
+  const w = G.wickets[G.innings];
+  const b = G.ballCount;
+
+  // Check target chase
+  if (G.innings === 2 && G.target !== null) {
+    if (G.scores[2] > G.target) {
+      // Won by chasing
+      endMatch('innings2chased');
+      return;
+    }
+  }
+
+  const inningsOver =
+    w >= MAX_WICKETS ||
+    (G.mode === 'normal' && b >= maxBalls);
+
+  if (inningsOver) {
+    if (G.innings === 1) {
+      G.target = G.scores[1];
+      G.innings = 2;
+      aiHistory = [];
+      // Switch who bats
+      startInnings();
+    } else {
+      endMatch('normal');
+    }
+  }
+}
+
+// -------- SCOREBOARD --------
+function updateScoreboard() {
+  document.getElementById('sbRuns').textContent = G.scores[G.innings] || 0;
+  document.getElementById('sbWickets').textContent = G.wickets[G.innings] || 0;
+
+  // Wicket dots
+  const row = document.getElementById('wicketsRow');
+  row.innerHTML = '';
+  for (let i = 0; i < MAX_WICKETS; i++) {
+    const d = document.createElement('div');
+    d.className = 'wicket-dot' + (i < G.wickets[G.innings] ? ' fallen' : '');
+    row.appendChild(d);
+  }
+
+  // Over/Ball info (normal mode)
+  if (G.mode === 'normal') {
+    const over = Math.floor(G.ballCount / 6) + 1;
+    const ball = (G.ballCount % 6) + 1;
+    document.getElementById('overInfo').textContent =
+      `OVER ${over} · BALL ${ball} OF 30`;
+  } else {
+    const over = Math.floor(G.ballCount / 6) + 1;
+    const ball = (G.ballCount % 6) + 1;
+    document.getElementById('overInfo').textContent =
+      `OVER ${over} · BALL ${ball}`;
+  }
+
+  document.getElementById('sbBatter').textContent = currentBatter();
+  document.getElementById('sbBowler').textContent = currentBowler();
+}
+
+function updateBallHistory() {
+  const hist = document.getElementById('ballHistory');
+  hist.innerHTML = '';
+  (G.balls[G.innings] || []).forEach(b => {
+    const div = document.createElement('div');
+    const cls = b.wasTrial ? 'ball-trial' : b.isOut ? 'ball-out' : b.ballType === 'power' ? 'ball-power' : 'ball-run';
+    div.className = `ball ${cls}`;
+    div.textContent = b.wasTrial ? 'T' : b.isOut ? 'W' : b.runs;
+    div.title = `Batter:${b.batter} Bowler:${b.bowler}`;
+    hist.appendChild(div);
+  });
+}
+
+function updateInningsBar() {
+  const bar = document.getElementById('inningsBar');
+  bar.innerHTML = '';
+  [1,2].forEach(i => {
+    const p = document.createElement('div');
+    p.className = 'innings-pill' + (i === G.innings ? ' active' : i < G.innings ? ' done' : ' pending');
+    p.textContent = `INNINGS ${i}` + (i < G.innings ? ` · ${G.scores[i]}` : '');
+    bar.appendChild(p);
+  });
+}
+
+function updateChaseTarget() {
+  const el = document.getElementById('chaseTarget');
+  if (G.innings === 2 && G.target !== null) {
+    el.style.display = 'block';
+    el.innerHTML = `<div class="t-label">TARGET TO WIN</div>
+      <div class="t-val">${G.target + 1}</div>
+      <div class="small">Need ${Math.max(0, G.target + 1 - G.scores[2])} more · ${G.wickets[2]} wickets fallen</div>`;
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function updateTrialBadge() {
+  const wrap = document.getElementById('trialBadgeWrap');
+  const badge = document.getElementById('trialBadge');
+  if (G.isTrial) {
+    wrap.style.display = 'block';
+    badge.textContent = '🎯 TRIAL BALL — NO SCORE RECORDED';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+// -------- COMMENTARY ENGINE --------
+const commentaryPool = {
+  out: [
+    "💀 DUMPLING! The bowler sniffs out the batter like a trained hawk! OUT!",
+    "☠️ GOTCHA! The Dumpling trap springs — batter walks back in disbelief!",
+    "🔥 WHAT A DISMISSAL! The bowler reads the pattern and strikes!",
+    "💔 Heartbreak at the crease! The Dumpling algorithm claims another victim!",
+    "🎯 CLINICAL! The bowler's pattern recognition is on fire tonight!",
+  ],
+  power20: [
+    "💥 TWENTY! A POWER HIT rockets off the palm — the crowd goes WILD!",
+    "⚡ THE BIG TWENTY! Dumpling-immune and devastating!",
+    "🌟 MAXIMUM POWER! Twenty runs in a single show of hands!",
+  ],
+  power50: [
+    "🚀 FIFTY!!! THE GOLDEN PALM! The stadium erupts in absolute MADNESS!",
+    "🏆 HALF CENTURY ON ONE SHOW! The greatest hand ever played!",
+    "👑 F I F T Y ! ! ! History is being written right here, right now!",
+  ],
+  normal: [
+    "Good running between the wickets. Steady accumulation.",
+    "Safe play. The batter picks a comfortable number.",
+    "Sensible cricket. Building the innings carefully.",
+    "A solid strike. The runs keep ticking over.",
+    "Smart choice! The bowler goes close but no cigar.",
+  ],
+  trial: [
+    "⚪ TRIAL BALL! Both players show their hands — but nothing counts. Get your game face on!",
+    "🎯 Calibration ball complete! The real match begins NOW!",
+    "📊 Trial ball logged. The engine is warmed up. Let's PLAY!",
+  ]
+};
+
+function randomFrom(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+function generateCommentary(batter, bowler, isOut, runs, wasTrial) {
+  let text = '';
+  if (wasTrial) {
+    text = randomFrom(commentaryPool.trial);
+    text += ` <span style="color:var(--muted)">[Batter: ${batter} | Bowler: ${bowler}]</span>`;
+  } else if (isOut) {
+    text = randomFrom(commentaryPool.out);
+    text = `<span class="out-text">${text}</span>`;
+    if (POWER.includes(batter)) {
+      text += ` <span style="color:var(--muted)">(Power Hit ${batter} matched exactly!)</span>`;
+    } else {
+      text += ` <span style="color:var(--muted)">(Batter: ${batter}, Bowler: ${bowler} — diff ${Math.abs(batter-bowler)})</span>`;
+    }
+  } else if (batter === 50) {
+    text = `<span class="power-text">${randomFrom(commentaryPool.power50)}</span>`;
+  } else if (batter === 20) {
+    text = `<span class="power-text">${randomFrom(commentaryPool.power20)}</span>`;
+  } else {
+    text = randomFrom(commentaryPool.normal);
+    text += ` <span style="color:var(--muted)">[+${runs} runs | Batter:${batter} Bowler:${bowler}]</span>`;
+  }
+  setCommentary(text);
+}
+
+function setCommentary(html) {
+  document.getElementById('commentary').innerHTML = html;
+}
+
+// -------- FLASH --------
+function flashMessage(msg, color) {
+  const overlay = document.getElementById('flashOverlay');
+  const msgEl = document.getElementById('flashMsg');
+  msgEl.textContent = msg;
+  msgEl.style.color = color;
+  overlay.classList.add('show');
+  setTimeout(() => overlay.classList.remove('show'), 700);
+}
+
+// -------- END MATCH --------
+function endMatch(reason) {
+  showScreen('screenResult');
+  const s1 = G.scores[1], s2 = G.scores[2];
+  const w1 = G.wickets[1], w2 = G.wickets[2];
+
+  let winner, trophy, commentary;
+
+  if (G.innings === 1) {
+    // Only innings 1 played somehow
+    winner = 'Draw'; trophy = '🤝';
+  } else {
+    if (s1 > s2) {
+      winner = G.p1BatsFirst ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!';
+      trophy = '🏆';
+      commentary = `A dominant innings! Won by <b>${s1-s2} runs</b>. The Dumplings strategy paid off!`;
+    } else if (s2 > s1) {
+      winner = G.p1BatsFirst ? 'PLAYER 2 WINS!' : 'PLAYER 1 WINS!';
+      trophy = '🏆';
+      commentary = `Superb chase! Won with ${MAX_WICKETS - w2} wickets in hand!`;
+    } else {
+      winner = 'IT\'S A TIE! 🤝';
+      trophy = '🤝';
+      commentary = `An absolutely extraordinary match — both innings level! Pure cricket drama!`;
+    }
+  }
+
+  document.getElementById('resultTrophy').textContent = trophy;
+  document.getElementById('resultTitle').textContent = winner;
+  document.getElementById('resultCommentary').innerHTML = commentary || 'What a match!';
+
+  const scoresEl = document.getElementById('resultScores');
+  scoresEl.innerHTML = `
+    <div class="result-score-item">
+      <div class="lbl">INNINGS 1</div>
+      <div class="val">${s1}/${w1}</div>
+      <div class="small">${G.p1BatsFirst?'Player 1':'Player 2'}</div>
+    </div>
+    <div class="result-score-item">
+      <div class="lbl">INNINGS 2</div>
+      <div class="val">${s2}/${w2}</div>
+      <div class="small">${G.p1BatsFirst?'Player 2':'Player 1'}</div>
+    </div>
+  `;
+}
+
+// -------- NAV --------
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function newGame() {
+  showScreen('screenToss');
+  document.getElementById('coinEl').classList.remove('stop');
+  document.getElementById('coinEl').textContent = 'TOSS';
+  initToss();
+}
+function showModeSelect() {
+  selectedMode = null;
+  document.getElementById('btnStartGame').disabled = true;
+  ['normal','test','practice'].forEach(x =>
+    document.getElementById('mode'+x.charAt(0).toUpperCase()+x.slice(1)).classList.remove('selected')
+  );
+  document.getElementById('headerModeBadge').textContent = 'SELECT MODE TO BEGIN';
+  showScreen('screenMode');
+}
+</script>
+</body>
+</html>
